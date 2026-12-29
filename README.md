@@ -83,6 +83,7 @@ All settings are optional (`hermes plugins config print-bridge`, or env vars):
 | `print_bridge_owner_chat` | `PRINT_BRIDGE_OWNER_CHAT` | `WEIXIN_HOME_CHANNEL` | The only Weixin DM chat id allowed to trigger prints. |
 | `print_bridge_soffice` | `PRINT_BRIDGE_SOFFICE` | auto-detect | Path to `soffice` if not in `/Applications/LibreOffice.app` or on `PATH`. |
 | `print_bridge_fallback_seconds` | `PRINT_BRIDGE_FALLBACK_SECONDS` | `15` | Wait for a page instruction before printing the whole document (clamped 3–120 s). |
+| `print_bridge_language` | `PRINT_BRIDGE_LANGUAGE` | `en` | Reply language: `en` (English) or `zh` (Chinese, 中文回复). Page instructions are parsed in both languages regardless. |
 
 The converted PDFs are cached under `~/.hermes/cache/weixin-print/` (kept 2
 days for CUPS spooling, pruned automatically on the next conversion).

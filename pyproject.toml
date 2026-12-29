@@ -1,6 +1,6 @@
 [project]
 name = "hermes-print-bridge"
-version = "0.1.0"
+version = "0.1.1"
 description = "Print Weixin Word/PDF documents via LibreOffice + CUPS without an LLM turn — community Hermes plugin"
 readme = "README.md"
 license = { text = "Apache-2.0" }

@@ -79,6 +79,45 @@ def _fallback_seconds() -> float:
     return max(3.0, min(120.0, value))
 
 
+def _lang() -> str:
+    """Reply language: 'zh' (Chinese) or 'en' (English, default)."""
+    raw = str(_setting("print_bridge_language", "en") or "en").strip().lower()
+    if raw.startswith("zh") or raw in ("cn", "chinese"):
+        return "zh"
+    return "en"
+
+
+def _ack_text(filename: str, wait: float) -> str:
+    if _lang() == "zh":
+        return (f"📄 收到《{filename}》，正在准备打印…\n"
+                f"请回复「打印」「打印第2页」或「打印第二页和第四页」（{int(wait)} 秒内）；"
+                f"不指定则默认打印全部。")
+    return (f"📄 Received《{filename}》, preparing to print…\n"
+            f"Reply \"print\", \"print page 2\" or \"print pages 2 and 4\" within {int(wait)}s; "
+            f"otherwise I will print the whole document.")
+
+
+def _result_text(result: dict, filename: str) -> str:
+    zh = _lang() == "zh"
+    if not result.get("ok"):
+        if zh:
+            return f"❌ 打印失败：《{filename}》\n{result.get('error', '未知错误')}"
+        return f"❌ Could not print《{filename}》: {result.get('error', 'unknown error')}"
+    job = result.get("job_id") or ""
+    pages = result.get("pages")
+    if zh:
+        page_note = f"第 {pages} 页" if pages else "全部页"
+        job_note = f"（任务号 {job}）" if job else ""
+        return f"🖨️ 已提交打印：《{filename}》{page_note}{job_note}，去打印机取吧。"
+    page_note = f"pages {pages}" if pages else "all pages"
+    job_note = f" (job {job})" if job else ""
+    return f"🖨️ Submitted print job: 《{filename}》{page_note}{job_note}."
+
+
+def _cancel_text() -> str:
+    return "已取消这次打印。" if _lang() == "zh" else "Print cancelled."
+
+
 def _is_doc(path: str) -> bool:
     return Path(path).suffix.lower() in DOC_EXTS
 
@@ -166,13 +205,7 @@ async def _run_print_script(source: str, instruction: str) -> dict:
 
 
 def _fmt_result(result: dict, filename: str) -> str:
-    if not result.get("ok"):
-        return f"❌ Could not print《{filename}》: {result.get('error', 'unknown error')}"
-    job = result.get("job_id") or ""
-    pages = result.get("pages")
-    page_note = f"pages {pages}" if pages else "all pages"
-    job_note = f" (job {job})" if job else ""
-    return f"🖨️ Submitted print job: 《{filename}》{page_note}{job_note}."
+    return _result_text(result, filename)
 
 
 async def _fallback_print(gateway: Any, chat_id: str, token: int, wait: float) -> None:
@@ -235,11 +268,7 @@ async def on_pre_gateway_dispatch(event: Any = None, gateway: Any = None, **kwar
             _pending[chat_id] = {"path": path, "filename": filename, "ts": time.time(),
                                  "token": token, "wait": wait}
             _spawn_fallback(gateway, chat_id, token, wait)
-            await _reply(
-                gateway, chat_id,
-                f"📄 Received《{filename}》, preparing to print…\n"
-                f"Reply \"print\", \"print page 2\" or \"print pages 2 and 4\" within {int(wait)}s; "
-                f"otherwise I will print the whole document.")
+            await _reply(gateway, chat_id, _ack_text(filename, wait))
             return {"action": "skip", "reason": "print-bridge:pending-document"}
 
         if not text:
@@ -249,7 +278,7 @@ async def on_pre_gateway_dispatch(event: Any = None, gateway: Any = None, **kwar
             low = text.lower()
             if any(w in low for w in CANCEL_WORDS):
                 _clear_pending(chat_id)
-                await _reply(gateway, chat_id, "Print cancelled.")
+                await _reply(gateway, chat_id, _cancel_text())
                 return {"action": "skip", "reason": "print-bridge:cancelled"}
             has_pages = bool(re.search(r"(?i)pages?\s*\d", text)) or "页" in text or "頁" in text
             if any(w in low for w in PRINT_WORDS) or has_pages:

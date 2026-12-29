@@ -107,6 +107,28 @@ class TestDocumentFlow:
         assert "chat-owner" not in plugin._pending
         assert "cancelled" in harness.adapter.replies[-1][1].lower()
 
+    def test_chinese_reply_language(self, harness):
+        harness.settings["print_bridge_language"] = "zh"
+        _run(plugin.on_pre_gateway_dispatch(event=ev(media=[harness.doc]), gateway=harness.gateway))
+        ack = harness.adapter.replies[-1][1]
+        assert "收到" in ack and "正在准备打印" in ack and "不指定则默认打印全部" in ack
+        _run(plugin.on_pre_gateway_dispatch(
+            event=ev(text="打印一下这个文件的第二页和第四页"), gateway=harness.gateway))
+        reply = harness.adapter.replies[-1][1]
+        assert "已提交打印" in reply and "第 2,4 页" in reply and "任务号 TestQueue-999" in reply
+
+    def test_chinese_cancel_and_error_text(self, harness, monkeypatch):
+        harness.settings["print_bridge_language"] = "zh"
+        _run(plugin.on_pre_gateway_dispatch(event=ev(media=[harness.doc]), gateway=harness.gateway))
+        _run(plugin.on_pre_gateway_dispatch(event=ev(text="取消"), gateway=harness.gateway))
+        assert harness.adapter.replies[-1][1] == "已取消这次打印。"
+
+        async def failing(source, instruction):
+            return {"ok": False, "error": "LibreOffice 未找到"}
+        monkeypatch.setattr(plugin, "_run_print_script", failing)
+        _run(plugin.on_pre_gateway_dispatch(event=ev(text="打印", media=[harness.doc]), gateway=harness.gateway))
+        assert "打印失败" in harness.adapter.replies[-1][1] and "LibreOffice 未找到" in harness.adapter.replies[-1][1]
+
     def test_failed_print_is_reported(self, harness, monkeypatch):
         async def failing(source, instruction):
             return {"ok": False, "error": "LibreOffice not found"}
@@ -202,7 +224,7 @@ class TestRegistrationAndManifest:
     def test_manifest_declares_hook_and_no_tools(self):
         text = (Path(__file__).resolve().parents[1] / "plugin.yaml").read_text(encoding="utf-8")
         assert "name: print-bridge" in text
-        assert "version: 0.1.0" in text
+        assert "version: 0.1.1" in text
         assert "provides_tools: []" in text
         block = re.search(r"provides_hooks:\n((?:\s+-\s+\S+\n)+)", text)
         assert block and "pre_gateway_dispatch" in block.group(1)

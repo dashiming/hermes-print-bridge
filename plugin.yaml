@@ -1,7 +1,7 @@
 name: print-bridge
 label: Print Bridge (Weixin)
 kind: standalone
-version: 0.1.0
+version: 0.1.1
 description: >
   Deterministic fast path for printing Word/PDF documents received on Weixin:
   intercepts document attachments from the owner's WeChat DM, converts them to
@@ -46,4 +46,10 @@ config_schema:
     default: 15.0
     label: "Whole-document fallback wait (seconds)"
     description: "Seconds to wait for a follow-up page instruction before printing the whole document (clamped 3-120)."
+    required: false
+  print_bridge_language:
+    type: str
+    default: "en"
+    label: "Reply language"
+    description: "Reply language for acknowledgements and results: 'en' (default) or 'zh' (Chinese)."
     required: false

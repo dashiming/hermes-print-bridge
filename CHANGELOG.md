@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-29
+
+### Added
+- `print_bridge_language` setting (`PRINT_BRIDGE_LANGUAGE`, default `en`): set to
+  `zh` for Chinese acknowledgement/result/cancel/error replies (页码指令本身中英文都识别).
+
 ## [0.1.0] - 2026-12-29
 
 Initial community release.
@@ -31,5 +37,6 @@ Initial community release.
   3.10–3.13), release workflow with generated notes, CHANGELOG, SECURITY,
   RELEASING and catalog-pin tooling.
 
-[Unreleased]: https://github.com/dashiming/hermes-print-bridge/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/dashiming/hermes-print-bridge/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/dashiming/hermes-print-bridge/releases/tag/v0.1.1
 [0.1.0]: https://github.com/dashiming/hermes-print-bridge/releases/tag/v0.1.0
