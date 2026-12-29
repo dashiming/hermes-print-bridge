@@ -1,0 +1,49 @@
+name: print-bridge
+label: Print Bridge (Weixin)
+kind: standalone
+version: 0.1.0
+description: >
+  Deterministic fast path for printing Word/PDF documents received on Weixin:
+  intercepts document attachments from the owner's WeChat DM, converts them to
+  PDF with LibreOffice headless, submits them to CUPS with lp (honouring a
+  following page-range instruction such as 第二页和第四页 / pages 2 and 4), and
+  replies directly without running an LLM turn. Non-print messages are passed
+  through untouched. Unofficial, not affiliated with Tencent or LibreOffice.
+  Disclosure — only messages from the configured owner Weixin DM chat are
+  handled (default: WEIXIN_HOME_CHANNEL); the received document is converted and
+  printed locally and is not sent to the model provider; every auto-print sends
+  a real CUPS print job to the configured printer or the system default; requires
+  macOS or Linux with CUPS (`lp`) and LibreOffice (`soffice`); no telemetry, no
+  network calls, no credentials.
+author: dashiming
+homepage: https://github.com/dashiming/hermes-print-bridge
+requires_hermes: ">=0.22.3"
+provides_tools: []
+provides_hooks:
+  - pre_gateway_dispatch
+requires_env: []
+config_schema:
+  print_bridge_printer:
+    type: str
+    default: ""
+    label: "Printer queue"
+    description: "CUPS destination passed to lp -d (e.g. HP_LaserJet_1020). Leave empty to use the system default printer."
+    required: false
+  print_bridge_owner_chat:
+    type: str
+    default: ""
+    label: "Owner DM chat id"
+    description: "Weixin DM chat id allowed to trigger printing. Leave empty to use WEIXIN_HOME_CHANNEL (recommended)."
+    required: false
+  print_bridge_soffice:
+    type: str
+    default: ""
+    label: "LibreOffice soffice path"
+    description: "Path to the LibreOffice soffice binary. Leave empty to auto-detect."
+    required: false
+  print_bridge_fallback_seconds:
+    type: float
+    default: 15.0
+    label: "Whole-document fallback wait (seconds)"
+    description: "Seconds to wait for a follow-up page instruction before printing the whole document (clamped 3-120)."
+    required: false

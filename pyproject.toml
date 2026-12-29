@@ -1,0 +1,15 @@
+[project]
+name = "hermes-print-bridge"
+version = "0.1.0"
+description = "Print Weixin Word/PDF documents via LibreOffice + CUPS without an LLM turn — community Hermes plugin"
+readme = "README.md"
+license = { text = "Apache-2.0" }
+authors = [{ name = "dashiming" }]
+requires-python = ">=3.10"
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/dashiming/hermes-print-bridge"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
